@@ -1,0 +1,415 @@
+{
+  "info": {
+    "_postman_id": "a9cd9f82-112d-4722-9639-0b3eccbcd085",
+    "name": "Buggy Guestbook API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "51288955",
+    "_collection_link": "https://go.postman.co/collection/51288955-a9cd9f82-112d-4722-9639-0b3eccbcd085?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Health check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "health"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create message",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"name\": \"\",\r\n  \"email\": \"\",\r\n  \"message\": \"\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/messages",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "messages"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get message by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/messages/1796540132087",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "messages",
+            "1796540132087"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get all messages",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response is an array\", function () {",
+              "    pm.expect(pm.response.json()).to.be.an(\"array\");",
+              "});",
+              "",
+              "pm.test(\"Response contains 7 messages\", function () {",
+              "    pm.expect(pm.response.json()).to.have.lengthOf(7);",
+              "});",
+              "const messages = pm.response.json();",
+              "",
+              "pm.test(\"All messages have string name\", function () {",
+              "    pm.expect(",
+              "        messages.every(item => typeof item.name === \"string\")",
+              "    ).to.eql(true);",
+              "});",
+              "",
+              "pm.test(\"All messages have string email\", function () {",
+              "    pm.expect(",
+              "        messages.every(item => typeof item.email === \"string\")",
+              "    ).to.eql(true);",
+              "});",
+              "",
+              "pm.test(\"All messages have string message\", function () {",
+              "    pm.expect(",
+              "        messages.every(item => typeof item.message === \"string\")",
+              "    ).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/messages",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "messages"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Update message test +",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Message ID remains unchanged\", function () {",
+              "    pm.expect(pm.response.json().id).to.eql(1796540132087);",
+              "});",
+              "",
+              "pm.test(\"Message fields were updated\", function () {",
+              "    const response = pm.response.json();",
+              "",
+              "    pm.expect(response.name).to.eql(\"Alex Updated\");",
+              "    pm.expect(response.email).to.eql(\"updated@example.com\");",
+              "    pm.expect(response.message).to.eql(\"My message was updated using PUT\");",
+              "});",
+              ""
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"name\": \"Alex Updated\",\r\n  \"email\": \"updated@example.com\",\r\n  \"message\": \"My message was updated using PUT\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/messages/1796540132087",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "messages",
+            "1796540132087"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Update message test -",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 404\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test(\"Error message is correct\", function () {",
+              "    const response = pm.response.json();",
+              "    pm.expect(response.error).to.eql(\"Message not found\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/messages/179654013208712312",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "messages",
+            "179654013208712312"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Update message partially +",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Name was updated\", function () {",
+              "    pm.expect(pm.response.json().name).to.eql(\"Alex PATCH\");",
+              "});",
+              "",
+              "pm.test(\"Email remains unchanged\", function () {",
+              "    pm.expect(pm.response.json().email).to.eql(\"updated@example.com\");",
+              "});",
+              "",
+              "pm.test(\"Message remains unchanged\", function () {",
+              "    pm.expect(pm.response.json().message).to.eql(\"My message was updated using PUT\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"name\": \"Alex PATCH\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/messages/1796540132087",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "messages",
+            "1796540132087"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Update message partially -",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Name was updated\", function () {",
+              "    pm.expect(pm.response.json().name).to.eql(\"Alex PATCH\");",
+              "});",
+              "",
+              "pm.test(\"Email remains unchanged\", function () {",
+              "    pm.expect(pm.response.json().email).to.eql(\"updated@example.com\");",
+              "});",
+              "",
+              "pm.test(\"Message remains unchanged\", function () {",
+              "    pm.expect(pm.response.json().message).to.eql(\"My message was updated using PUT\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"name\": \"Alex PATCH\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/messages/1796540132087123213",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "messages",
+            "1796540132087123213"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete message",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Success message is correct\", function () {",
+              "    const response = pm.response.json();",
+              "    pm.expect(response.message).to.eql(\"Message deleted successfully\");",
+              "});",
+              "",
+              "pm.test(\"Deleted message ID is correct\", function () {",
+              "    const response = pm.response.json();",
+              "    pm.expect(response.deletedMessage.id).to.eql(1796540132087);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/messages/1796540132087",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "messages",
+            "1796540132087"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Verify deleted message",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": ""
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "Initial Value",
+      "value": ""
+    },
+    {
+      "key": "Current Value",
+      "value": ""
+    },
+    {
+      "key": "Variable",
+      "value": ""
+    }
+  ]
+}
