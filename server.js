@@ -78,7 +78,8 @@ app.post('/api/messages', (req, res) => {
 });
 
 
-// Полностью обновить сообщение
+
+// Полностью обновить или создать сообщение (Upsert)
 app.put('/api/messages/:id', (req, res) => {
     const messages = getMessages();
     const id = Number(req.params.id);
@@ -87,12 +88,6 @@ app.put('/api/messages/:id', (req, res) => {
         item => item.id === id
     );
 
-    if (index === -1) {
-        return res.status(404).json({
-            error: 'Message not found'
-        });
-    }
-
     const updatedMessage = {
         id: id,
         name: req.body.name,
@@ -100,11 +95,19 @@ app.put('/api/messages/:id', (req, res) => {
         message: req.body.message
     };
 
+    if (index === -1) {
+        messages.push(updatedMessage);
+        saveMessages(messages);
+
+        return res.status(201).json(updatedMessage);
+    }
+
     messages[index] = updatedMessage;
     saveMessages(messages);
 
-    res.json(updatedMessage);
+    res.status(200).json(updatedMessage);
 });
+
 
 
 // Частично обновить сообщение
